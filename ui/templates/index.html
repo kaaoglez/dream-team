@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dream Team AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="brand-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+        <span class="brand-text">Dream Team</span>
+      </div>
+      <button class="sidebar-toggle" onclick="toggleSidebar()" title="Colapsar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+    <button class="new-chat-btn" onclick="newChat()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nuevo Chat
+    </button>
+    <div class="sidebar-section-label">Historial</div>
+    <div class="sidebar-history" id="chatHistory"></div>
+  </aside>
+
+  <!-- Collapsed Sidebar -->
+  <aside class="sidebar-collapsed" id="sidebarCollapsed" style="display:none">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Expandir">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <button class="icon-btn" onclick="newChat()" title="Nuevo Chat">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+  </aside>
+
+  <!-- Main Area -->
+  <div class="main-area">
+    <!-- Header -->
+    <header class="main-header">
+      <div class="header-left">
+        <div class="header-avatar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+        </div>
+        <div class="header-info">
+          <h1 class="header-title">Dream Team AI</h1>
+          <div class="header-status" id="connectionStatus">
+            <span class="status-dot online"></span>
+            <span>Conectado</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <!-- Model Selector -->
+        <div class="model-selector" id="modelSelector">
+          <button class="model-trigger" onclick="toggleModelDropdown()">
+            <div class="model-icon-box">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6"/><path d="M9 13h4"/></svg>
+            </div>
+            <span class="model-name" id="currentModelName">llama3.2:latest</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="model-dropdown" id="modelDropdown">
+            <div class="dropdown-header">Seleccionar Modelo</div>
+            <div class="dropdown-list" id="modelList"></div>
+          </div>
+        </div>
+        <!-- Settings -->
+        <button class="icon-btn" onclick="toggleSettings()" title="Configuracion">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-grid">
+        <label class="setting-item">
+          <span>Modo Rapido</span>
+          <input type="checkbox" id="fastMode" checked>
+        </label>
+        <label class="setting-item">
+          <span>Temperatura</span>
+          <div class="range-wrap">
+            <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7">
+            <span class="range-val" id="tempValue">0.7</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Agent Pipeline -->
+    <div class="pipeline" id="pipeline">
+      <div class="pipeline-step" data-step="supervisor" id="pipe-sup">
+        <div class="pipe-icon">👁</div>
+        <div class="pipe-label">Supervisor</div>
+        <div class="pipe-status"></div>
+      </div>
+      <svg class="pipe-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      <div class="pipeline-step" data-step="planner" id="pipe-plan">
+        <div class="pipe-icon">📋</div>
+        <div class="pipe-label">Planner</div>
+        <div class="pipe-status"></div>
+      </div>
+      <svg class="pipe-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      <div class="pipeline-step" data-step="executor" id="pipe-exec">
+        <div class="pipe-icon">⚡</div>
+        <div class="pipe-label">Executor</div>
+        <div class="pipe-status"></div>
+      </div>
+      <svg class="pipe-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      <div class="pipeline-step" data-step="learner" id="pipe-learn">
+        <div class="pipe-icon">🧠</div>
+        <div class="pipe-label">Learner</div>
+        <div class="pipe-status"></div>
+      </div>
+      <svg class="pipe-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      <div class="pipeline-step" data-step="presenter" id="pipe-pres">
+        <div class="pipe-icon">🎤</div>
+        <div class="pipe-label">Presenter</div>
+        <div class="pipe-status"></div>
+      </div>
+    </div>
+
+    <!-- Chat Area -->
+    <main class="chat-area" id="chatArea">
+      <!-- Welcome Screen -->
+      <div class="welcome" id="welcomeScreen">
+        <div class="welcome-icon-wrap">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+        </div>
+        <h2 class="welcome-title">Dream Team AI</h2>
+        <p class="welcome-sub">Sistema multi-agente 100% local con Ollama</p>
+        <button class="welcome-btn" onclick="newChat()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Iniciar Chat
+        </button>
+      </div>
+    </main>
+
+    <!-- Input Area -->
+    <footer class="input-footer">
+      <div class="input-container">
+        <textarea id="msgInput" placeholder="Escribe tu consulta aqui..." rows="1" oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+      <p class="footer-text">Dream Team AI · 100% Local · Ollama</p>
+    </footer>
+  </div>
+</div>
+
+<!-- Chat Context Menu -->
+<div class="context-menu" id="contextMenu" style="display:none">
+  <button onclick="copyMessage()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copiar</button>
+  <button onclick="regenerateMessage()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg> Regenerar</button>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
